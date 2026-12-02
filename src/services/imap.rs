@@ -66,10 +66,7 @@ impl ImapService {
     }
 
     pub async fn fetch_new_emails(config: &ImapConfig) -> laravel::Result<Vec<ReceivedEmail>> {
-        let active_emails = GeneratedEmail::query()
-            .filter(GeneratedEmail::active())
-            .get()
-            .await?;
+        let active_emails = GeneratedEmail::query().filter(GeneratedEmail::active()).get().await?;
 
         if active_emails.is_empty() {
             return Ok(Vec::new());
@@ -89,11 +86,10 @@ impl ImapService {
             .collect();
 
         let config_clone = config.clone();
-        let parsed_messages = task::spawn_blocking(move || {
-            Self::fetch_blocking(&config_clone, &active_map, &existing_ids)
-        })
-        .await
-        .map_err(|err| laravel::Error::msg(format!("IMAP task join error: {err}")))??;
+        let parsed_messages =
+            task::spawn_blocking(move || Self::fetch_blocking(&config_clone, &active_map, &existing_ids))
+                .await
+                .map_err(|err| laravel::Error::msg(format!("IMAP task join error: {err}")))??;
 
         let mut created = Vec::new();
 
@@ -233,12 +229,8 @@ impl ImapService {
         existing_ids: &HashSet<String>,
     ) -> laravel::Result<Vec<(i64, ParsedIncomingEmail)>> {
         match Self::connect_session(config).map_err(laravel::Error::msg)? {
-            ImapSession::Tls(mut session) => {
-                Self::fetch_with_session(&mut session, config, active_map, existing_ids)
-            }
-            ImapSession::Plain(mut session) => {
-                Self::fetch_with_session(&mut session, config, active_map, existing_ids)
-            }
+            ImapSession::Tls(mut session) => Self::fetch_with_session(&mut session, config, active_map, existing_ids),
+            ImapSession::Plain(mut session) => Self::fetch_with_session(&mut session, config, active_map, existing_ids),
         }
     }
 
@@ -268,11 +260,7 @@ impl ImapService {
             seqs = seqs.split_off(seqs.len() - 50);
         }
 
-        let seq_set = seqs
-            .iter()
-            .map(ToString::to_string)
-            .collect::<Vec<_>>()
-            .join(",");
+        let seq_set = seqs.iter().map(ToString::to_string).collect::<Vec<_>>().join(",");
 
         let fetches = session
             .fetch(&seq_set, "RFC822")
@@ -297,11 +285,7 @@ impl ImapService {
                 continue;
             }
 
-            if let Some(generated_email_id) = parsed
-                .recipients
-                .iter()
-                .find_map(|addr| active_map.get(addr).copied())
-            {
+            if let Some(generated_email_id) = parsed.recipients.iter().find_map(|addr| active_map.get(addr).copied()) {
                 matched_seqs.push(parsed.uid_or_seq);
                 matched_records.push((generated_email_id, parsed));
             }
@@ -326,11 +310,7 @@ impl ImapService {
         Ok(matched_records)
     }
 
-    fn parse_raw_email(
-        parser: &MessageParser,
-        raw_body: &[u8],
-        seq: u32,
-    ) -> Option<ParsedIncomingEmail> {
+    fn parse_raw_email(parser: &MessageParser, raw_body: &[u8], seq: u32) -> Option<ParsedIncomingEmail> {
         let message = parser.parse(raw_body)?;
 
         let message_id = message.message_id().map(|id| format!("<{id}>"));

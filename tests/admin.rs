@@ -12,9 +12,7 @@ async fn non_admin_users_cannot_access_admin_panel(app: Application) -> laravel:
 }
 
 #[laravel::test]
-async fn admin_can_view_dashboard_toggle_roles_and_delete_records(
-    app: Application,
-) -> laravel::Result<()> {
+async fn admin_can_view_dashboard_toggle_roles_and_delete_records(app: Application) -> laravel::Result<()> {
     let admin = User::factory().admin().create().await?;
     let target_user = User::factory().create().await?;
     let generated = create!(GeneratedEmail::factory() { user: &target_user }).await?;

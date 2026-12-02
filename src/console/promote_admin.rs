@@ -18,10 +18,7 @@ pub async fn promote_admin(
 
     update!(user { is_admin: true }).await?;
 
-    console.success(format!(
-        "User {} ({}) is now a Super Admin!",
-        user.name, user.email
-    ));
+    console.success(format!("User {} ({}) is now a Super Admin!", user.name, user.email));
 
     Ok(0)
 }

@@ -14,8 +14,7 @@ pub async fn index(
     generated_email: GeneratedEmail,
     imap_config: Section<ImapConfig>,
 ) -> laravel::Result<Page> {
-    user.authorize(GeneratedEmailPolicy::view, &generated_email)
-        .await?;
+    user.authorize(GeneratedEmailPolicy::view, &generated_email).await?;
 
     ImapService::sync_if_configured_throttled(&imap_config, 4).await;
 
@@ -40,8 +39,7 @@ pub async fn show(
     generated_email: GeneratedEmail,
     mut received_email: ReceivedEmail,
 ) -> laravel::Result<Page> {
-    user.authorize(GeneratedEmailPolicy::view, &generated_email)
-        .await?;
+    user.authorize(GeneratedEmailPolicy::view, &generated_email).await?;
 
     if received_email.generated_email_id != generated_email.id {
         laravel::abort!(404);
@@ -65,8 +63,7 @@ pub async fn check_new(
     generated_email: GeneratedEmail,
     imap_config: Section<ImapConfig>,
 ) -> laravel::Result<Json<Value>> {
-    user.authorize(GeneratedEmailPolicy::view, &generated_email)
-        .await?;
+    user.authorize(GeneratedEmailPolicy::view, &generated_email).await?;
 
     ImapService::sync_if_configured_throttled(&imap_config, 6).await;
 
@@ -90,8 +87,7 @@ pub async fn destroy(
     generated_email: GeneratedEmail,
     received_email: ReceivedEmail,
 ) -> laravel::Result<Redirect> {
-    user.authorize(GeneratedEmailPolicy::delete, &generated_email)
-        .await?;
+    user.authorize(GeneratedEmailPolicy::delete, &generated_email).await?;
 
     if received_email.generated_email_id != generated_email.id {
         laravel::abort!(404);

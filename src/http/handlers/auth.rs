@@ -71,10 +71,7 @@ pub async fn show_register() -> Page {
     inertia::render("Auth/Register", props! {})
 }
 
-pub async fn register(
-    auth: Auth<User>,
-    Valid(input): Valid<RegisterInput>,
-) -> laravel::Result<Redirect> {
+pub async fn register(auth: Auth<User>, Valid(input): Valid<RegisterInput>) -> laravel::Result<Redirect> {
     let user = create!(User {
         email_verified_at: laravel::now(),
         ..input
@@ -93,10 +90,7 @@ pub async fn logout(auth: Auth<User>, inertia: Inertia) -> laravel::Result<Redir
     Ok(Redirect::to("/"))
 }
 
-pub async fn update_password(
-    auth: Auth<User>,
-    Valid(input): Valid<UpdatePasswordInput>,
-) -> laravel::Result<Redirect> {
+pub async fn update_password(auth: Auth<User>, Valid(input): Valid<UpdatePasswordInput>) -> laravel::Result<Redirect> {
     auth.update_password(&input.password).await?;
     inertia::flash("success", "Password updated successfully.")?;
 

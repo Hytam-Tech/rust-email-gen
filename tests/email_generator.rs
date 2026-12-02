@@ -79,9 +79,7 @@ async fn max_active_email_limit_is_enforced(app: Application) -> laravel::Result
 }
 
 #[laravel::test]
-async fn users_cannot_access_or_deactivate_another_users_email(
-    app: Application,
-) -> laravel::Result<()> {
+async fn users_cannot_access_or_deactivate_another_users_email(app: Application) -> laravel::Result<()> {
     let owner = User::factory().create().await?;
     let intruder = User::factory().create().await?;
     let generated = create!(GeneratedEmail::factory() { user: &owner }).await?;
@@ -100,9 +98,7 @@ async fn users_cannot_access_or_deactivate_another_users_email(
 }
 
 #[laravel::test]
-async fn viewing_received_email_marks_it_as_read_and_check_returns_json(
-    app: Application,
-) -> laravel::Result<()> {
+async fn viewing_received_email_marks_it_as_read_and_check_returns_json(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
     let generated = create!(GeneratedEmail::factory() { user: &user }).await?;
     let received = create!(ReceivedEmail::factory() {

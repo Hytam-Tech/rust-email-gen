@@ -42,10 +42,7 @@ pub fn routes(route: &mut Router) {
             route.post("/users/{user}/toggle-admin", admin::toggle_admin);
             route.delete("/users/{user}", admin::delete_user);
             route.delete("/emails/{generated_email}", admin::delete_generated_email);
-            route.delete(
-                "/received-emails/{received_email}",
-                admin::delete_received_email,
-            );
+            route.delete("/received-emails/{received_email}", admin::delete_received_email);
             route.post("/sync-imap", admin::sync_imap);
             route.post("/cleanup-expired", admin::cleanup_expired);
         });

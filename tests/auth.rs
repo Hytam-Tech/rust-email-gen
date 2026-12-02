@@ -45,15 +45,10 @@ async fn users_can_login_and_logout(app: Application) -> laravel::Result<()> {
     let response = app
         .post("/login")
         .from("/login")
-        .form([
-            ("email", user.email.as_str()),
-            ("password", "secret-password"),
-        ])
+        .form([("email", user.email.as_str()), ("password", "secret-password")])
         .await;
 
-    response
-        .assert_redirect_to("/dashboard")
-        .assert_authenticated_as(&user);
+    response.assert_redirect_to("/dashboard").assert_authenticated_as(&user);
 
     app.post("/logout")
         .with_cookies_from(&response)

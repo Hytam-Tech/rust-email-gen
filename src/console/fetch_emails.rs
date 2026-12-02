@@ -6,10 +6,7 @@ use crate::services::ImapService;
 
 /// Fetch new emails from IMAP server.
 #[command("emails:fetch")]
-pub async fn fetch_emails(
-    console: &mut Console,
-    imap_config: Section<ImapConfig>,
-) -> laravel::Result<u8> {
+pub async fn fetch_emails(console: &mut Console, imap_config: Section<ImapConfig>) -> laravel::Result<u8> {
     console.info("Connecting to IMAP server...");
 
     if !imap_config.is_configured() {

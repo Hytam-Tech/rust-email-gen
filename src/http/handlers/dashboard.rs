@@ -43,10 +43,7 @@ pub async fn index(
     let mut unread_by_email: HashMap<i64, u64> = HashMap::new();
     if !emails.is_empty() {
         let unread_rows = ReceivedEmail::query()
-            .filter(
-                ReceivedEmail::generated_email_id.is_in(emails.keys())
-                    & ReceivedEmail::is_read.eq(false),
-            )
+            .filter(ReceivedEmail::generated_email_id.is_in(emails.keys()) & ReceivedEmail::is_read.eq(false))
             .pluck(ReceivedEmail::generated_email_id)
             .await?;
 

@@ -25,10 +25,7 @@ pub struct DestroyProfileInput {
 }
 
 pub async fn edit(request: Request) -> Page {
-    let status = request
-        .session()
-        .ok()
-        .and_then(|s| s.get::<String>("status"));
+    let status = request.session().ok().and_then(|s| s.get::<String>("status"));
 
     inertia::render(
         "Profile/Edit",

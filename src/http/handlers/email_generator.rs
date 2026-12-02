@@ -13,17 +13,12 @@ pub async fn store(
 ) -> laravel::Result<Redirect> {
     match EmailGeneratorService::generate(&user, &imap_config).await {
         Ok(email) => {
-            inertia::flash(
-                "success",
-                format!("Email address generated: {}", email.email_address),
-            )?;
+            inertia::flash("success", format!("Email address generated: {}", email.email_address))?;
         }
         Err(GenerateEmailError::LimitReached(max)) => {
             inertia::flash(
                 "error",
-                format!(
-                    "Maximum of {max} active emails reached. Please delete or wait for existing ones to expire."
-                ),
+                format!("Maximum of {max} active emails reached. Please delete or wait for existing ones to expire."),
             )?;
         }
         Err(GenerateEmailError::Framework(err)) => return Err(err),
@@ -36,8 +31,7 @@ pub async fn destroy(
     Authenticated(user): Authenticated<User>,
     generated_email: GeneratedEmail,
 ) -> laravel::Result<Redirect> {
-    user.authorize(GeneratedEmailPolicy::delete, &generated_email)
-        .await?;
+    user.authorize(GeneratedEmailPolicy::delete, &generated_email).await?;
 
     EmailGeneratorService::deactivate(generated_email).await?;
     inertia::flash("success", "Email address deactivated.")?;

@@ -6,13 +6,13 @@ use crate::config::ImapConfig;
 use crate::models::{GeneratedEmail, User};
 
 const ADJECTIVES: &[&str] = &[
-    "cool", "fast", "blue", "red", "green", "wild", "calm", "bold", "dark", "gold", "iron",
-    "jade", "keen", "nova", "pure", "sage", "true", "warm", "zen", "epic",
+    "cool", "fast", "blue", "red", "green", "wild", "calm", "bold", "dark", "gold", "iron", "jade", "keen", "nova",
+    "pure", "sage", "true", "warm", "zen", "epic",
 ];
 
 const NOUNS: &[&str] = &[
-    "tiger", "eagle", "wolf", "hawk", "bear", "lion", "fox", "deer", "owl", "cat", "star", "moon",
-    "sun", "wave", "wind", "fire", "ice", "rock", "leaf", "bolt",
+    "tiger", "eagle", "wolf", "hawk", "bear", "lion", "fox", "deer", "owl", "cat", "star", "moon", "sun", "wave",
+    "wind", "fire", "ice", "rock", "leaf", "bolt",
 ];
 
 #[derive(Debug, thiserror::Error)]
@@ -32,10 +32,7 @@ impl From<laravel::Error> for GenerateEmailError {
 pub struct EmailGeneratorService;
 
 impl EmailGeneratorService {
-    pub async fn generate(
-        user: &User,
-        config: &ImapConfig,
-    ) -> Result<GeneratedEmail, GenerateEmailError> {
+    pub async fn generate(user: &User, config: &ImapConfig) -> Result<GeneratedEmail, GenerateEmailError> {
         if config.email_max_per_user > 0 {
             let active_count = GeneratedEmail::query()
                 .filter(GeneratedEmail::user_id.eq(user.id) & GeneratedEmail::active())
@@ -60,11 +57,7 @@ impl EmailGeneratorService {
         }
 
         let expires_at = if config.email_expire_minutes > 0 {
-            Some(
-                laravel::now()
-                    .plus(config.email_expire_minutes.minutes())
-                    .timestamp(),
-            )
+            Some(laravel::now().plus(config.email_expire_minutes.minutes()).timestamp())
         } else {
             None
         };

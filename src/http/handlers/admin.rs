@@ -96,8 +96,7 @@ pub async fn index(imap_config: Section<ImapConfig>) -> laravel::Result<Page> {
         GeneratedEmail::query()
             .filter(
                 GeneratedEmail::is_active.eq(false)
-                    | (GeneratedEmail::expires_at.is_not_null()
-                        & !GeneratedEmail::expires_at.is_future())
+                    | (GeneratedEmail::expires_at.is_not_null() & !GeneratedEmail::expires_at.is_future())
             )
             .count(),
         ReceivedEmail::query().count(),
@@ -127,9 +126,7 @@ pub async fn index(imap_config: Section<ImapConfig>) -> laravel::Result<Page> {
     let mut active_by_user: HashMap<i64, u64> = HashMap::new();
     if !users_page.items().is_empty() {
         let active_user_ids = GeneratedEmail::query()
-            .filter(
-                GeneratedEmail::user_id.is_in(users_page.items().keys()) & GeneratedEmail::active(),
-            )
+            .filter(GeneratedEmail::user_id.is_in(users_page.items().keys()) & GeneratedEmail::active())
             .pluck(GeneratedEmail::user_id)
             .await?;
 
@@ -166,8 +163,7 @@ pub async fn index(imap_config: Section<ImapConfig>) -> laravel::Result<Page> {
     if !emails_page.items().is_empty() {
         let unread_ids = ReceivedEmail::query()
             .filter(
-                ReceivedEmail::generated_email_id.is_in(emails_page.items().keys())
-                    & ReceivedEmail::is_read.eq(false),
+                ReceivedEmail::generated_email_id.is_in(emails_page.items().keys()) & ReceivedEmail::is_read.eq(false),
             )
             .pluck(ReceivedEmail::generated_email_id)
             .await?;
@@ -277,10 +273,7 @@ pub async fn toggle_admin(
     Ok(Redirect::back())
 }
 
-pub async fn delete_user(
-    Authenticated(current_user): Authenticated<User>,
-    user: User,
-) -> laravel::Result<Redirect> {
+pub async fn delete_user(Authenticated(current_user): Authenticated<User>, user: User) -> laravel::Result<Redirect> {
     if user.id == current_user.id {
         inertia::flash("error", "You cannot delete your own account from admin panel.")?;
         return Ok(Redirect::back());

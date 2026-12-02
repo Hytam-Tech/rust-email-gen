@@ -6,10 +6,7 @@ use crate::services::ImapService;
 
 /// Test connection to the cPanel IMAP server.
 #[command("emails:test-connection")]
-pub async fn test_imap_connection(
-    console: &mut Console,
-    imap_config: Section<ImapConfig>,
-) -> laravel::Result<u8> {
+pub async fn test_imap_connection(console: &mut Console, imap_config: Section<ImapConfig>) -> laravel::Result<u8> {
     console.info(format!(
         "Testing IMAP connection to {}:{}...",
         imap_config.host, imap_config.port
@@ -21,10 +18,7 @@ pub async fn test_imap_connection(
 
     if result.success {
         console.success("IMAP Connection SUCCESSFUL!");
-        console.line(format!(
-            "Mailbox: {}",
-            result.mailbox.as_deref().unwrap_or("INBOX")
-        ));
+        console.line(format!("Mailbox: {}", result.mailbox.as_deref().unwrap_or("INBOX")));
         console.line(format!("Total Messages: {}", result.messages));
         console.line(format!("Recent Messages: {}", result.recent));
         Ok(0)
